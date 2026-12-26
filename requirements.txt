@@ -16,3 +16,4 @@ langchain-chroma
 chromadb
 langchain-huggingface
 sentence-transformers
+fonttools
