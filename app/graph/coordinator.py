@@ -14,6 +14,11 @@ from app.agents.ownership_agent import OwnershipAgent
 from app.agents.technical_agent import TechnicalAgent
 from app.config.prompts import EV_COMPANION_SYSTEM_PROMPT
 
+import logging
+from time import perf_counter
+
+logger = logging.getLogger(__name__)
+
 
 class ConversationState(TypedDict):
     """Shared state passed between graph nodes."""
@@ -136,35 +141,100 @@ class EVCompanionCoordinator:
     def router_node(self, state: ConversationState):
         """Select the appropriate processing route."""
 
-        route = self.classify_query(state["history"])
+        start_time = perf_counter()
 
-        return {"route": route}
+        try:
+            route = self.classify_query(state["history"])
+
+            elapsed = perf_counter() - start_time
+
+            logger.info(
+                "Query classified | route=%s | duration=%.3fs",
+                route,
+                elapsed
+            )
+
+            return {"route": route}
+
+        except Exception:
+
+            logger.exception("Query classification failed")
+
+            raise
 
     def ownership_node(self, state: ConversationState):
         """Handle ownership-related queries."""
 
-        response = self.ownership_agent.respond(state["history"])
+        start_time = perf_counter()
 
-        return {"response": response}
+        try:
+
+            response = self.ownership_agent.respond(state["history"])
+
+            elapsed = perf_counter() - start_time
+
+            logger.info(
+                "Ownership agent completed | duration=%.3fs",
+                elapsed
+            )
+
+            return {"response": response}
+
+        except Exception:
+            
+            logger.exception("Ownership agent failed")
+
+            raise
 
     def technical_node(self, state: ConversationState):
         """Handle BEV technical queries."""
 
-        response = self.technical_agent.respond(state["history"])
+        start_time = perf_counter()
+        
+        try:
 
-        return {"response": response}
+            response = self.technical_agent.respond(state["history"])
+
+            elapsed = perf_counter() - start_time
+
+            logger.info(
+                "Technical agent completed | duration=%.3fs",
+                elapsed
+            )
+
+            return {"response": response}
+
+        except Exception:
+            logger.exception("Technical agent failed")
+            raise
 
     def general_node(self, state: ConversationState):
         """Handle general conversational queries."""
 
-        messages = [
-            SystemMessage(EV_COMPANION_SYSTEM_PROMPT),
-            *state["history"]
-        ]
+        start_time = perf_counter()
 
-        response = self.model.invoke(messages)
+        try:
+            
+            messages = [
+                SystemMessage(EV_COMPANION_SYSTEM_PROMPT),
+                *state["history"]
+            ]
 
-        return {"response": response}
+            response = self.model.invoke(messages)
+
+            elapsed = perf_counter() - start_time
+
+            logger.info(
+                "General response generated | duration=%.3fs",
+                elapsed
+            )
+
+            return {"response": response}
+        
+        except Exception:
+            logger.exception("General response generation failed")
+            raise
+        
 
     def _build_graph(self):
         """Build and compile the conditional workflow."""

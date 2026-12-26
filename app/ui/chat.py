@@ -7,7 +7,20 @@ import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 
 from app.services.conversation import ConversationService
+from app.config.logging_config import configure_logging
 
+import re
+
+def normalize_math_delimiters(content: str) -> str:
+    """Convert LaTeX delimiters to Streamlit-compatible Markdown."""
+
+    content = re.sub(r"\\\[", "$$", content)
+    content = re.sub(r"\\\]", "$$", content)
+
+    content = re.sub(r"\\\(", "$", content)
+    content = re.sub(r"\\\)", "$", content)
+
+    return content
 
 def initialize_session():
     """Initialize conversation state."""
@@ -43,6 +56,9 @@ def process_approval(decision: bool):
 
 
 def main():
+
+    configure_logging()
+    
     st.set_page_config(
         page_title="EV Companion",
         layout="centered",
@@ -70,7 +86,7 @@ def main():
         role = "user" if isinstance(message, HumanMessage) else "assistant"
 
         with st.chat_message(role):
-            st.markdown(message.content)
+            st.markdown(normalize_math_delimiters(message.content))
 
     # Accept new user input
     if prompt := st.chat_input(
@@ -99,7 +115,7 @@ def main():
 
                     else:
                         response = result["response"]
-                        st.markdown(response.content)
+                        st.markdown(normalize_math_delimiters(response.content))
                         st.session_state.messages.append(response)
 
                 except Exception as error:
