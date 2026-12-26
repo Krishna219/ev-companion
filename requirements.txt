@@ -9,3 +9,10 @@ sqlalchemy
 pydantic
 python-dotenv
 pytest
+langchain-community
+pypdf
+langchain-text-splitters
+langchain-chroma
+chromadb
+langchain-huggingface
+sentence-transformers
