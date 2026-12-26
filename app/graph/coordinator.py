@@ -4,13 +4,13 @@
 from typing import Literal
 from typing_extensions import TypedDict
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
 
 from app.models import get_chat_model
 from app.agents.ownership_agent import OwnershipAgent
 from app.agents.technical_agent import TechnicalAgent
-from app.services.conversation import EV_COMPANION_SYSTEM_PROMPT
+from app.config.prompts import EV_COMPANION_SYSTEM_PROMPT
 
 
 class ConversationState(TypedDict):
@@ -91,12 +91,7 @@ class EVCompanionCoordinator:
         """Handle general conversational queries."""
 
         messages = [
-            HumanMessage(
-                content=(
-                    "You are EV Companion, a helpful BEV-focused assistant. "
-                    "Answer clearly and acknowledge uncertainty."
-                )
-            ),
+            SystemMessage(EV_COMPANION_SYSTEM_PROMPT),
             *state["history"]
         ]
 
