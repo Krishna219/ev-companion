@@ -13,3 +13,9 @@ class ConversationService:
         """Generate a response using the LangGraph coordinator."""
 
         return self.coordinator.respond(history)
+
+    def start(self, history, thread_id):
+        return self.coordinator.start(history=history,thread_id=thread_id)
+
+    def resume(self, decision, thread_id):
+        return self.coordinator.resume(decision=decision,thread_id=thread_id)
